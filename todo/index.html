@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Todo List — Frontend Projects</title>
+<style>
+  * { box-sizing: border-box; margin: 0; font-family: Arial, Helvetica, sans-serif; }
+  body { background: #070B14; color: #fff; min-height: 100vh; padding: 28px 16px; }
+  .wrap { max-width: 520px; margin: 0 auto; }
+  a.back { color: #258BFF; text-decoration: none; display: inline-block; margin-bottom: 20px; }
+  h1 { margin-bottom: 18px; } h1 span { color: #258BFF; }
+  form { display: flex; gap: 10px; margin-bottom: 18px; }
+  input[type="text"] { flex: 1; padding: 13px; border-radius: 10px; border: 1px solid #1D2B4A; background: #0D1526; color: #fff; font-size: 1rem; }
+  button.add { padding: 13px 20px; border: none; border-radius: 10px; background: #1677FF; color: #fff; font-weight: bold; cursor: pointer; }
+  ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  li { background: #0D1526; border: 1px solid #1D2B4A; border-radius: 10px; padding: 13px; display: flex; align-items: center; gap: 12px; }
+  li span { flex: 1; word-break: break-word; }
+  li.done span { text-decoration: line-through; color: #7E93B8; }
+  li button { border: none; background: none; color: #FF6B6B; cursor: pointer; font-size: 1rem; }
+  .empty { color: #7E93B8; text-align: center; padding: 20px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← Back to all projects</a>
+  <h1>Todo <span>List</span></h1>
+  <form id="form">
+    <input type="text" id="input" placeholder="Naya task likho..." maxlength="120" autocomplete="off">
+    <button class="add" type="submit">Add</button>
+  </form>
+  <ul id="list"></ul>
+  <p class="empty" id="empty">Abhi koi task nahi — upar se pehla task add karo.</p>
+</div>
+<script>
+// ---- Todo logic: tasks are saved in localStorage so they survive a refresh ----
+const KEY = "frontend-projects-todos";
+let todos = [];
+try { todos = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { todos = []; }
+
+const list = document.getElementById("list");
+const empty = document.getElementById("empty");
+
+function save() { localStorage.setItem(KEY, JSON.stringify(todos)); }
+
+function render() {
+  list.innerHTML = "";
+  empty.style.display = todos.length ? "none" : "block";
+  todos.forEach((todo, i) => {
+    const li = document.createElement("li");
+    if (todo.done) li.className = "done";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = todo.done;
+    checkbox.addEventListener("change", () => { todos[i].done = checkbox.checked; save(); render(); });
+
+    const span = document.createElement("span");
+    span.textContent = todo.text; // textContent = safe, no HTML injection
+
+    const del = document.createElement("button");
+    del.textContent = "✕";
+    del.title = "Delete task";
+    del.addEventListener("click", () => { todos.splice(i, 1); save(); render(); });
+
+    li.append(checkbox, span, del);
+    list.appendChild(li);
+  });
+}
+
+document.getElementById("form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const input = document.getElementById("input");
+  const text = input.value.trim();
+  if (!text) return; // ignore empty tasks
+  todos.push({ text: text, done: false });
+  input.value = "";
+  save(); render();
+});
+
+render();
+</script>
+</body>
+</html>

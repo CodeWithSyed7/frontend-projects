@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculator — Frontend Projects</title>
+<style>
+  * { box-sizing: border-box; margin: 0; font-family: Arial, Helvetica, sans-serif; }
+  body { background: #070B14; color: #fff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 28px 16px; }
+  a.back { color: #258BFF; text-decoration: none; align-self: flex-start; margin-bottom: 20px; }
+  .calc { background: #0D1526; border: 1px solid #1D2B4A; border-radius: 16px; padding: 20px; width: 100%; max-width: 340px; }
+  #display { background: #070B14; border-radius: 10px; padding: 18px; font-size: 2rem; text-align: right; min-height: 76px; word-break: break-all; margin-bottom: 14px; }
+  .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  button { padding: 16px 0; font-size: 1.1rem; border: none; border-radius: 10px; background: #16233F; color: #fff; cursor: pointer; }
+  button:hover { background: #1D2F55; }
+  button.op { background: #1677FF; }
+  button.op:hover { background: #258BFF; }
+  button.wide { grid-column: span 2; }
+</style>
+</head>
+<body>
+<a class="back" href="../">← Back to all projects</a>
+<div class="calc">
+  <div id="display">0</div>
+  <div class="keys" id="keys"></div>
+</div>
+<script>
+// ---- Calculator logic (simple state: current value, previous value, operator) ----
+let current = "0";   // number being typed
+let previous = null; // first number of the calculation
+let operator = null; // + - * / %
+let waiting = false; // true right after pressing an operator
+
+const display = document.getElementById("display");
+function show() { display.textContent = current; }
+
+// Do the maths for a (op) b. Returns null on divide-by-zero.
+function calculate(a, b, op) {
+  if (op === "+") return a + b;
+  if (op === "-") return a - b;
+  if (op === "*") return a * b;
+  if (op === "/") return b === 0 ? null : a / b;
+  if (op === "%") return a * b / 100; // percent of a
+  return b;
+}
+
+function inputDigit(d) {
+  if (waiting) { current = d; waiting = false; }
+  else current = current === "0" ? d : current + d;
+  show();
+}
+function inputDot() {
+  if (waiting) { current = "0."; waiting = false; }
+  else if (!current.includes(".")) current += ".";
+  show();
+}
+function setOperator(op) {
+  const value = parseFloat(current);
+  if (previous !== null && operator && !waiting) {
+    const result = calculate(previous, value, operator);
+    if (result === null) { current = "Error"; previous = null; operator = null; show(); return; }
+    current = String(Math.round(result * 1e10) / 1e10);
+    previous = parseFloat(current);
+  } else {
+    previous = value;
+  }
+  operator = op; waiting = true; show();
+}
+function equals() {
+  if (previous === null || !operator) return;
+  const result = calculate(previous, parseFloat(current), operator);
+  current = result === null ? "Error" : String(Math.round(result * 1e10) / 1e10);
+  previous = null; operator = null; waiting = true; show();
+}
+function clearAll() { current = "0"; previous = null; operator = null; waiting = false; show(); }
+function backspace() {
+  if (waiting || current === "Error") return;
+  current = current.length > 1 ? current.slice(0, -1) : "0";
+  show();
+}
+
+// Build the buttons from a simple list
+const buttons = [
+  ["C", clearAll, "op"], ["⌫", backspace, "op"], ["%", () => setOperator("%"), "op"], ["÷", () => setOperator("/"), "op"],
+  ["7", () => inputDigit("7")], ["8", () => inputDigit("8")], ["9", () => inputDigit("9")], ["×", () => setOperator("*"), "op"],
+  ["4", () => inputDigit("4")], ["5", () => inputDigit("5")], ["6", () => inputDigit("6")], ["−", () => setOperator("-"), "op"],
+  ["1", () => inputDigit("1")], ["2", () => inputDigit("2")], ["3", () => inputDigit("3")], ["+", () => setOperator("+"), "op"],
+  ["0", () => inputDigit("0"), "wide"], [".", inputDot], ["=", equals, "op"]
+];
+const keys = document.getElementById("keys");
+buttons.forEach(([label, action, cls]) => {
+  const b = document.createElement("button");
+  b.textContent = label;
+  if (cls) b.className = cls;
+  b.addEventListener("click", action);
+  keys.appendChild(b);
+});
+
+// Keyboard support
+document.addEventListener("keydown", (e) => {
+  if (/^[0-9]$/.test(e.key)) inputDigit(e.key);
+  else if (e.key === ".") inputDot();
+  else if (["+", "-", "*", "/", "%"].includes(e.key)) setOperator(e.key);
+  else if (e.key === "Enter" || e.key === "=") equals();
+  else if (e.key === "Escape") clearAll();
+  else if (e.key === "Backspace") backspace();
+});
+show();
+</script>
+</body>
+</html>

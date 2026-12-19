@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Color Palette — Frontend Projects</title>
+<style>
+  * { box-sizing: border-box; margin: 0; font-family: Arial, Helvetica, sans-serif; }
+  body { background: #070B14; color: #fff; min-height: 100vh; padding: 28px 16px; }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  a.back { color: #258BFF; text-decoration: none; display: inline-block; margin-bottom: 20px; }
+  h1 { margin-bottom: 8px; } h1 span { color: #258BFF; }
+  .sub { color: #9CC8FF; margin-bottom: 20px; }
+  button.generate { padding: 13px 24px; border: none; border-radius: 10px; background: #1677FF; color: #fff; font-weight: bold; cursor: pointer; margin-bottom: 20px; }
+  .palette { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; }
+  .swatch { border-radius: 12px; height: 150px; cursor: pointer; display: flex; align-items: flex-end; padding: 12px; font-weight: bold; border: 1px solid #1D2B4A; }
+  #msg { margin-top: 16px; color: #9CC8FF; min-height: 1.2em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← Back to all projects</a>
+  <h1>Color <span>Palette</span></h1>
+  <p class="sub">Generate dabao, phir kisi colour par click karke uska hex code copy karo.</p>
+  <button class="generate" id="generate">Generate Palette</button>
+  <div class="palette" id="palette"></div>
+  <p id="msg"></p>
+</div>
+<script>
+// ---- Palette logic: pick a random base hue, then make 5 related colours ----
+function hslToHex(h, s, l) {
+  // Convert HSL (h: 0-360, s/l: 0-100) to a #RRGGBB hex string
+  s /= 100; l /= 100;
+  const k = (n) => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  const toHex = (x) => Math.round(x * 255).toString(16).padStart(2, "0");
+  return ("#" + toHex(f(0)) + toHex(f(8)) + toHex(f(4))).toUpperCase();
+}
+
+function makePalette() {
+  const baseHue = Math.floor(Math.random() * 360);
+  const colors = [];
+  for (let i = 0; i < 5; i++) {
+    // Spread hues around the base and vary lightness for a pleasing set
+    const hue = (baseHue + i * 36) % 360;
+    const lightness = 32 + i * 10;
+    colors.push(hslToHex(hue, 75, lightness));
+  }
+  return colors;
+}
+
+const paletteEl = document.getElementById("palette");
+const msg = document.getElementById("msg");
+
+function render() {
+  paletteEl.innerHTML = "";
+  makePalette().forEach((hex) => {
+    const div = document.createElement("div");
+    div.className = "swatch";
+    div.style.background = hex;
+    div.textContent = hex;
+    div.title = "Click to copy " + hex;
+    div.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(hex);
+        msg.textContent = "Copied " + hex + " ✓";
+      } catch (e) {
+        msg.textContent = "Copy nahi hua — hex code hai: " + hex;
+      }
+    });
+    paletteEl.appendChild(div);
+  });
+}
+
+document.getElementById("generate").addEventListener("click", render);
+render(); // show a palette on first load
+</script>
+</body>
+</html>
