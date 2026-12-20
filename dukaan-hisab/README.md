@@ -1,0 +1,44 @@
+# Dukaan Hisab — Daily Sales & Udhar Tracker
+
+A small, free tool for shopkeepers: write down today's sales and customer
+udhar (credit), see at a glance **aaj ki sale** (today's sales total) and
+**udhar baqi** (credit still pending), and mark udhar as paid when the
+customer returns the money.
+
+Built with plain HTML, CSS and JavaScript — no libraries, no build step,
+easy to read and edit.
+
+## How to use
+
+Open `index.html` in any browser (phone or computer). That's it — no
+account, no internet needed after the page loads.
+
+- **Sale likhein** — add an item/note and amount; today's total updates.
+- **Udhar likhein** — add the customer's name and amount.
+- **Paid** button — mark an udhar as returned; it stays visible (crossed
+  out) but no longer counts in "udhar baqi".
+- **Delete** button — remove a wrong entry.
+
+## Data & privacy
+
+Everything is saved only in your own browser (`localStorage`). Nothing is
+sent anywhere. Clearing browser/site data will clear the hisab too, so
+treat it like a pocket notebook, not a bank record.
+
+## Test the logic
+
+The money/date helpers in `app.js` can be checked with Node:
+
+```bash
+node -e "const a=require('./app.js'); console.log(a.formatRs(12500), a.totalPendingUdhar([{amount:500,paid:false},{amount:300,paid:true}]));"
+# Rs 12,500 500
+```
+
+## Honest limits
+
+- One browser, one device — no sync between phone and computer yet.
+- Amounts are whole rupees (no paisa).
+- No backup/export yet; planned as a later small feature.
+
+Part of [frontend-projects](https://github.com/CodeWithSyed7/frontend-projects)
+by [CodeWithSyed786](https://github.com/CodeWithSyed7) · Emanflow Digital.
