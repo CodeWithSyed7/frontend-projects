@@ -38,6 +38,24 @@ function cleanAmount(value) {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
+function csvCell(value) {
+  var text = String(value == null ? "" : value);
+  // Quote cells containing commas, quotes or newlines; double inner quotes.
+  return /[",\n\r]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+}
+
+// One CSV row per entry so the hisab can be opened in Excel/Sheets as a backup.
+function buildCsv(state) {
+  var lines = ["type,date,title,amount_rs,status"];
+  (state.sales || []).forEach(function (s) {
+    lines.push(["sale", s.date, s.title, s.amount, ""].map(csvCell).join(","));
+  });
+  (state.udhar || []).forEach(function (u) {
+    lines.push(["udhar", u.date, u.title, u.amount, u.paid ? "paid" : "pending"].map(csvCell).join(","));
+  });
+  return lines.join("\n") + "\n";
+}
+
 // ---- Browser app ----
 
 function loadState() {
@@ -170,6 +188,15 @@ function init() {
     render();
   });
 
+  document.getElementById("exportBtn").addEventListener("click", function () {
+    var blob = new Blob([buildCsv(state)], { type: "text/csv;charset=utf-8" });
+    var link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "dukaan-hisab-" + todayKey() + ".csv";
+    link.click();
+    URL.revokeObjectURL(link.href);
+  });
+
   render();
 }
 
@@ -184,6 +211,7 @@ if (typeof module !== "undefined" && module.exports) {
     todayKey: todayKey,
     totalTodaySales: totalTodaySales,
     totalPendingUdhar: totalPendingUdhar,
-    cleanAmount: cleanAmount
+    cleanAmount: cleanAmount,
+    buildCsv: buildCsv
   };
 }

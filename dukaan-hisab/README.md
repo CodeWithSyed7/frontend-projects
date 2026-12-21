@@ -18,6 +18,8 @@ account, no internet needed after the page loads.
 - **Paid** button — mark an udhar as returned; it stays visible (crossed
   out) but no longer counts in "udhar baqi".
 - **Delete** button — remove a wrong entry.
+- **Hisab CSV download karein** — download all sales and udhar as a CSV
+  file (opens in Excel / Google Sheets) as a backup.
 
 ## Data & privacy
 
@@ -38,7 +40,7 @@ node -e "const a=require('./app.js'); console.log(a.formatRs(12500), a.totalPend
 
 - One browser, one device — no sync between phone and computer yet.
 - Amounts are whole rupees (no paisa).
-- No backup/export yet; planned as a later small feature.
+- Backup is manual: use the CSV download button now and then.
 
 Part of [frontend-projects](https://github.com/CodeWithSyed7/frontend-projects)
 by [CodeWithSyed786](https://github.com/CodeWithSyed7) · Emanflow Digital.
