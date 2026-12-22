@@ -56,6 +56,71 @@ function buildCsv(state) {
   return lines.join("\n") + "\n";
 }
 
+// Split CSV text into rows of cells, honouring quoted cells (commas,
+// doubled quotes and newlines inside quotes) — the mirror of buildCsv.
+function parseCsvRows(text) {
+  var rows = [];
+  var row = [];
+  var cell = "";
+  var inQuotes = false;
+  var i;
+  var ch;
+  for (i = 0; i < text.length; i++) {
+    ch = text[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') { cell += '"'; i++; }
+        else { inQuotes = false; }
+      } else { cell += ch; }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ",") {
+      row.push(cell); cell = "";
+    } else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell); cell = "";
+      rows.push(row); row = [];
+    } else { cell += ch; }
+  }
+  if (cell !== "" || row.length > 0) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+function isValidDateKey(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  var parts = value.split("-").map(Number);
+  var d = new Date(parts[0], parts[1] - 1, parts[2]);
+  return d.getFullYear() === parts[0] && d.getMonth() === parts[1] - 1 && d.getDate() === parts[2];
+}
+
+// Read a CSV backup made by buildCsv. Bad rows are skipped and counted,
+// never guessed at, so a damaged file cannot corrupt the hisab.
+function parseCsvImport(text) {
+  var result = { sales: [], udhar: [], skipped: 0 };
+  var rows = parseCsvRows(String(text || ""));
+  rows.forEach(function (cells, index) {
+    if (cells.length === 1 && cells[0].trim() === "") return; // blank line
+    if (index === 0 && cells[0] === "type") return; // header row
+    var type = (cells[0] || "").trim();
+    var date = (cells[1] || "").trim();
+    var title = (cells[2] || "").trim().slice(0, 60);
+    var amount = cleanAmount(cells[3]);
+    var status = (cells[4] || "").trim();
+    if ((type !== "sale" && type !== "udhar") || !isValidDateKey(date) || !title || amount === null) {
+      result.skipped++;
+      return;
+    }
+    var entry = { title: title, amount: amount, date: date };
+    if (type === "sale") {
+      result.sales.push(entry);
+    } else {
+      entry.paid = status === "paid";
+      result.udhar.push(entry);
+    }
+  });
+  return result;
+}
+
 // ---- Browser app ----
 
 function loadState() {
@@ -188,6 +253,31 @@ function init() {
     render();
   });
 
+  document.getElementById("importFile").addEventListener("change", function (event) {
+    var file = event.target.files[0];
+    var status = document.getElementById("importStatus");
+    if (!file) return;
+    file.text().then(function (text) {
+      var imported = parseCsvImport(text);
+      imported.sales.forEach(function (s) {
+        state.sales.push(makeEntry(s.title, s.amount, s.date));
+      });
+      imported.udhar.forEach(function (u) {
+        var entry = makeEntry(u.title, u.amount, u.date);
+        entry.paid = u.paid;
+        state.udhar.push(entry);
+      });
+      saveState(state);
+      render();
+      status.textContent = "Import ho gaya: " + imported.sales.length + " sale, " +
+        imported.udhar.length + " udhar" +
+        (imported.skipped ? " (" + imported.skipped + " kharab row skip)" : "") + ".";
+    }).catch(function () {
+      status.textContent = "File parhi nahi gayi — sahi CSV backup chunein.";
+    });
+    event.target.value = "";
+  });
+
   document.getElementById("exportBtn").addEventListener("click", function () {
     var blob = new Blob([buildCsv(state)], { type: "text/csv;charset=utf-8" });
     var link = document.createElement("a");
@@ -212,6 +302,7 @@ if (typeof module !== "undefined" && module.exports) {
     totalTodaySales: totalTodaySales,
     totalPendingUdhar: totalPendingUdhar,
     cleanAmount: cleanAmount,
-    buildCsv: buildCsv
+    buildCsv: buildCsv,
+    parseCsvImport: parseCsvImport
   };
 }

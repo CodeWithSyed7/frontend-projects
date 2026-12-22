@@ -63,6 +63,12 @@
       <h2 id="backupHeading">Backup</h2>
       <button id="exportBtn" type="button">Hisab CSV download karein</button>
       <p class="note">Excel / Google Sheets mein khulne wali file — sale aur udhar dono.</p>
+      <label>
+        CSV backup wapas import karein
+        <input id="importFile" type="file" accept=".csv,text/csv">
+      </label>
+      <p id="importStatus" class="note" role="status" aria-live="polite"></p>
+      <p class="note">Import purane hisab mein add hota hai, replace nahi karta — ek hi file do dafa import karne se entries double ho jayengi.</p>
     </section>
 
     <p class="note">Data sirf isi browser mein save hota hai (localStorage). Browser data clear karne se hisab bhi clear ho jayega.</p>
