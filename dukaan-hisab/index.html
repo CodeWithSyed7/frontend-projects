@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Dukaan Hisab — a simple daily sales and udhar (credit) tracker for small shopkeepers. Works offline in your browser, no account needed.">
+  <title>Dukaan Hisab — Daily Sales &amp; Udhar Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Dukaan Hisab</h1>
+    <p class="tagline">Roz ki sale aur udhar ka hisab — simple, offline, free.</p>
+  </header>
+
+  <main>
+    <section class="summary" aria-label="Summary">
+      <div class="card">
+        <span class="card-label">Aaj ki sale</span>
+        <strong id="todaySales" class="card-value">Rs 0</strong>
+      </div>
+      <div class="card">
+        <span class="card-label">Udhar baqi</span>
+        <strong id="pendingUdhar" class="card-value">Rs 0</strong>
+      </div>
+    </section>
+
+    <section aria-labelledby="saleHeading">
+      <h2 id="saleHeading">Sale likhein</h2>
+      <form id="saleForm" class="entry-form">
+        <label>
+          Cheez / note
+          <input id="saleItem" type="text" maxlength="60" placeholder="e.g. Cheeni 1kg" required>
+        </label>
+        <label>
+          Raqam (Rs)
+          <input id="saleAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="250" required>
+        </label>
+        <button type="submit">Sale add karein</button>
+      </form>
+      <ul id="saleList" class="entry-list"></ul>
+      <p id="saleEmpty" class="empty">Abhi koi sale nahi likhi.</p>
+    </section>
+
+    <section aria-labelledby="udharHeading">
+      <h2 id="udharHeading">Udhar likhein</h2>
+      <form id="udharForm" class="entry-form">
+        <label>
+          Customer ka naam
+          <input id="udharName" type="text" maxlength="60" placeholder="e.g. Ahmed bhai" required>
+        </label>
+        <label>
+          Raqam (Rs)
+          <input id="udharAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="500" required>
+        </label>
+        <button type="submit">Udhar add karein</button>
+      </form>
+      <ul id="udharList" class="entry-list"></ul>
+      <p id="udharEmpty" class="empty">Abhi koi udhar baqi nahi.</p>
+    </section>
+
+    <section aria-labelledby="backupHeading">
+      <h2 id="backupHeading">Backup</h2>
+      <button id="exportBtn" type="button">Hisab CSV download karein</button>
+      <p class="note">Excel / Google Sheets mein khulne wali file — sale aur udhar dono.</p>
+      <label>
+        CSV backup wapas import karein
+        <input id="importFile" type="file" accept=".csv,text/csv">
+      </label>
+      <p id="importStatus" class="note" role="status" aria-live="polite"></p>
+      <p class="note">Import purane hisab mein add hota hai, replace nahi karta — ek hi file do dafa import karne se entries double ho jayengi.</p>
+    </section>
+
+    <p class="note">Data sirf isi browser mein save hota hai (localStorage). Browser data clear karne se hisab bhi clear ho jayega.</p>
+  </main>
+
+  <footer>
+    <p>Built by <a href="https://github.com/CodeWithSyed7" rel="noopener">CodeWithSyed786</a> · Emanflow Digital</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
