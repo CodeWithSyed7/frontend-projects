@@ -5,22 +5,78 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ghar Khayal — Dawai aur Bill Reminder</title>
 <meta name="description" content="Buzurgon ke liye asaan dawai aur bill reminder. Bare button, Urdu voice, bina login.">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="styles.css">
+<style>
+:root{--bg:#faf6ec;--card:#fff;--ink:#1c2a22;--muted:#5c6b61;--green:#17603c;--dark:#0d3d26;--sand:#f1e7d0;--red:#b3261e;--amber:#8a5a00;--line:#e5dcc6;--wa:#128c4b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:19px;line-height:1.5}
+header{background:linear-gradient(160deg,var(--dark),var(--green));color:#fff;padding:28px 20px 22px;text-align:center}
+.logo{width:72px;height:72px;margin:0 auto 10px;border-radius:50%;background:#fff;color:var(--dark);display:grid;place-items:center;font-size:40px;font-weight:800}
+header h1{margin:0;font-size:38px;letter-spacing:.5px}
+header p{margin:4px 0 0;font-size:20px;opacity:.95}
+#todayLine{margin-top:10px;display:inline-block;background:rgba(255,255,255,.16);padding:4px 16px;border-radius:999px;font-size:17px}
+main{max-width:640px;margin:0 auto;padding:16px;display:grid;gap:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center}
+.stat b{display:block;font-size:32px;color:var(--dark)}
+.stat span{font-size:15px;color:var(--muted);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 2px 10px rgba(60,50,20,.06)}
+.card h2{margin:0 0 12px;font-size:25px}
+.muted{color:var(--muted)}
+.demo{background:#fff6e0;border:2px dashed #d9b64f;border-radius:14px;padding:12px 14px;font-size:17px}
+.demo button{margin-top:8px}
+.empty{color:var(--muted);background:var(--sand);border-radius:12px;padding:14px;text-align:center}
+label{display:block;margin:12px 0;font-weight:600}
+input{display:block;width:100%;margin-top:6px;padding:14px;font-size:19px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+input:focus{outline:3px solid #9fd3b4;border-color:var(--green)}
+.big{display:block;width:100%;padding:16px;margin:12px 0 0;font-size:20px;font-weight:700;border:2px solid var(--green);border-radius:14px;background:#fff;color:var(--dark);cursor:pointer;min-height:60px}
+.big.primary{background:var(--green);color:#fff}
+.big.whatsapp{background:var(--wa);border-color:var(--wa);color:#fff}
+.big.small{padding:10px;font-size:17px;min-height:48px;margin-top:8px}
+.dose{border:2px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.dose.done{background:#e7f4ec;border-color:#a9d8ba}
+.dose.missed{background:#fdecea;border-color:#eda9a4}
+.dose.due{background:#fff6e0;border-color:#e3c46a}
+.dose .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dose .time{font-size:30px;font-weight:800;color:var(--dark)}
+.dose .name{font-size:22px;font-weight:700;margin-top:2px}
+.tag{font-size:15px;font-weight:800;padding:4px 12px;border-radius:999px;background:var(--sand);white-space:nowrap}
+.tag.done{background:#bfe8cd;color:var(--dark)}
+.tag.missed{background:#f6c6c2;color:var(--red)}
+.tag.due{background:#ffe08a;color:var(--amber)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.actions button{flex:1;padding:13px 10px;font-size:18px;font-weight:700;border-radius:12px;border:2px solid var(--green);background:#fff;color:var(--dark);cursor:pointer;min-height:54px}
+.actions button.take{background:var(--green);color:#fff}
+.actions button.del{flex:0 1 auto;border-color:#d8d2c2;color:var(--muted)}
+.bill{border:2px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.bill.overdue{background:#fdecea;border-color:#eda9a4}
+.bill.soon{background:#fff6e0;border-color:#e3c46a}
+.bill .name{font-size:22px;font-weight:700}
+.note{color:var(--muted);font-size:16px;text-align:center}
+footer{text-align:center;color:var(--muted);padding:6px 20px 26px;font-size:16px}
+</style>
 </head>
 <body>
 <header>
   <div class="logo" aria-hidden="true">گ</div>
-  <div>
-    <h1>Ghar Khayal</h1>
-    <p>Dawai aur bill, waqt par yaad</p>
-  </div>
+  <h1>Ghar Khayal</h1>
+  <p>Dawai aur bill, waqt par yaad</p>
+  <div id="todayLine"></div>
 </header>
 
 <main>
-  <section class="card today">
+  <div class="stats">
+    <div class="stat"><b id="stTotal">0</b><span>Aaj ki dawai</span></div>
+    <div class="stat"><b id="stDone">0</b><span>Le li</span></div>
+    <div class="stat"><b id="stBill">0</b><span>Bill baqi</span></div>
+  </div>
+
+  <div id="demoBox" class="demo" style="display:none">
+    Ye <b>demo data</b> hai taake app samajh aaye. Apni dawai likhne se pehle isay saaf kar dein.
+    <button id="clearDemo" class="big small" type="button">Demo saaf karein</button>
+  </div>
+
+  <section class="card">
     <h2>Aaj ki dawai</h2>
-    <p id="todayLine" class="muted"></p>
     <div id="doseList"></div>
     <p id="emptyDose" class="empty">Abhi koi dawai nahi likhi. Neeche se pehli dawai likhein.</p>
   </section>
@@ -74,6 +130,93 @@
 </main>
 
 <footer>Ghar Khayal — Emanflow Digital ka chhota sa khayal, har ghar ke liye.</footer>
-<script src="app.js"></script>
+
+<script>
+const STORE_KEY = "ghar-khayal-v1";
+function todayKey(date){const d=date||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function doseStatus(med,taken,now){const k=todayKey(now);if(taken&&taken[k]&&taken[k][med.id])return"done";const p=med.time.split(":");const t=new Date(now);t.setHours(+p[0],+p[1],0,0);const diff=(t-now)/60000;if(diff<-30)return"missed";if(diff<=30)return"due";return"upcoming";}
+function daysUntil(s,now){return Math.round((new Date(s+"T00:00:00")-new Date(todayKey(now)+"T00:00:00"))/86400000);}
+function billStatus(b,now){if(b.paid)return"paid";const d=daysUntil(b.date,now);return d<0?"overdue":d<=3?"soon":"ok";}
+function buildReport(state,now){const L=["Ghar Khayal report — "+todayKey(now)];if(!state.meds.length)L.push("Aaj koi dawai nahi likhi.");state.meds.forEach(m=>{const s=doseStatus(m,state.taken,now);L.push(m.time+" "+(m.person?m.person+" ki ":"")+m.name+": "+(s==="done"?"le li":s==="missed"?"MISS ho gayi":"abhi baqi hai"));});state.bills.forEach(b=>{const s=billStatus(b,now);if(s==="overdue")L.push(b.name+" ki tareekh guzar gayi ("+b.date+")");else if(s==="soon")L.push(b.name+" ki aakhri tareekh qareeb hai ("+b.date+")");});return L.join("\n");}
+
+function hm(date){return String(date.getHours()).padStart(2,"0")+":"+String(date.getMinutes()).padStart(2,"0");}
+function demoState(){
+  const now=new Date();
+  const past=new Date(now.getTime()-2*3600e3), soon=new Date(now.getTime()+15*60e3), later=new Date(now.getTime()+3*3600e3);
+  const billDate=new Date(now.getTime()+2*86400e3);
+  const st={demo:true,meds:[
+    {id:"d1",name:"BP ki goli",person:"Abbu",time:hm(past),note:"Nashtay ke baad, 1 goli"},
+    {id:"d2",name:"Sugar ki goli",person:"Ammi",time:hm(soon),note:"Khana se pehle, 1 goli"},
+    {id:"d3",name:"Vitamin D",person:"Ammi",time:hm(later),note:"Doodh ke saath"}
+  ],bills:[{id:"db1",name:"Bijli ka bill",date:todayKey(billDate),amount:"4500",paid:false}],taken:{}};
+  st.taken[todayKey(now)]={d1:true};
+  return st;
+}
+
+let state=null;
+try{const s=JSON.parse(localStorage.getItem(STORE_KEY)||"null");if(s&&Array.isArray(s.meds))state=s;}catch(e){}
+if(!state){state=demoState();}
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(state));}catch(e){}}
+
+function render(){
+  const now=new Date();
+  $("todayLine").textContent=now.toLocaleDateString("ur-PK",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  $("demoBox").style.display=state.demo?"block":"none";
+  const meds=[...state.meds].sort((a,b)=>a.time.localeCompare(b.time));
+  $("stTotal").textContent=meds.length;
+  $("stDone").textContent=meds.filter(m=>doseStatus(m,state.taken,now)==="done").length;
+  $("stBill").textContent=state.bills.filter(b=>!b.paid).length;
+  $("emptyDose").style.display=meds.length?"none":"block";
+  $("doseList").innerHTML=meds.map(m=>{
+    const s=doseStatus(m,state.taken,now);
+    const tag={done:"Le li ✓",missed:"Miss ho gayi",due:"Abhi ka waqt",upcoming:"Baad mein"}[s];
+    return `<div class="dose ${s}"><div class="top"><span class="time">${esc(m.time)}</span><span class="tag ${s}">${tag}</span></div>
+      <div class="name">${esc(m.name)}</div>
+      <div class="muted">${esc(m.person)}${m.note?" — "+esc(m.note):""}</div>
+      <div class="actions">${s!=="done"?`<button class="take" data-take="${m.id}">Dawai le li</button>`:""}
+      <button data-speak="${m.id}">Awaaz sunayein</button>
+      <button class="del" data-del-med="${m.id}">Hatayein</button></div></div>`;
+  }).join("");
+  const bills=[...state.bills].sort((a,b)=>a.date.localeCompare(b.date));
+  $("emptyBill").style.display=bills.length?"none":"block";
+  $("billList").innerHTML=bills.map(b=>{
+    const s=billStatus(b,now),d=daysUntil(b.date,now);
+    const when=b.paid?"Ada ho gaya ✓":d<0?Math.abs(d)+" din late":d===0?"Aaj aakhri din":d+" din baqi";
+    return `<div class="bill ${s}"><div class="name">${esc(b.name)}</div>
+      <div class="muted">${esc(b.date)} — <b>${when}</b>${b.amount?" — Rs. "+esc(b.amount):""}</div>
+      <div class="actions">${!b.paid?`<button class="take" data-pay="${b.id}">Ada kar diya</button>`:""}
+      <button class="del" data-del-bill="${b.id}">Hatayein</button></div></div>`;
+  }).join("");
+}
+function speak(text){
+  if(!("speechSynthesis" in window)){alert("Is phone mein awaaz wala option nahi hai.");return;}
+  const u=new SpeechSynthesisUtterance(text);u.lang="ur-PK";u.rate=.9;
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+document.addEventListener("click",e=>{
+  const t=e.target;
+  if(t.dataset.take){const k=todayKey();state.taken[k]=state.taken[k]||{};state.taken[k][t.dataset.take]=true;save();render();}
+  else if(t.dataset.delMed){state.meds=state.meds.filter(m=>m.id!==t.dataset.delMed);save();render();}
+  else if(t.dataset.pay){state.bills=state.bills.map(b=>b.id===t.dataset.pay?{...b,paid:true}:b);save();render();}
+  else if(t.dataset.delBill){state.bills=state.bills.filter(b=>b.id!==t.dataset.delBill);save();render();}
+  else if(t.dataset.speak){const m=state.meds.find(x=>x.id===t.dataset.speak);if(m)speak((m.person?m.person+", ":"")+m.name+" ka waqt ho gaya hai. "+(m.note||""));}
+});
+$("clearDemo").addEventListener("click",()=>{state={meds:[],bills:[],taken:{}};save();render();});
+$("medForm").addEventListener("submit",e=>{e.preventDefault();state.demo=false;state.meds.push({id:"m"+Date.now(),name:$("medName").value.trim(),person:$("medPerson").value.trim(),time:$("medTime").value,note:$("medNote").value.trim()});e.target.reset();$("medTime").value="08:00";save();render();});
+$("billForm").addEventListener("submit",e=>{e.preventDefault();state.demo=false;state.bills.push({id:"b"+Date.now(),name:$("billName").value.trim(),date:$("billDate").value,amount:$("billAmount").value,paid:false});e.target.reset();save();render();});
+$("shareBtn").addEventListener("click",()=>window.open("https://wa.me/?text="+encodeURIComponent(buildReport(state,new Date())),"_blank"));
+$("voiceBtn").addEventListener("click",()=>speak(buildReport(state,new Date())));
+$("notifyBtn").addEventListener("click",async()=>{
+  if(!("Notification" in window)){alert("Is phone mein reminder option nahi hai.");return;}
+  const p=await Notification.requestPermission();
+  alert(p==="granted"?"Reminder on ho gaya. App khula rakhein, waqt par khabar milegi.":"Reminder on nahi hua. Browser ki setting se ijazat dein.");
+});
+const notified={};
+setInterval(()=>{const now=new Date();state.meds.forEach(m=>{const s=doseStatus(m,state.taken,now),k=todayKey(now)+m.id;if(s==="due"&&!notified[k]&&"Notification" in window&&Notification.permission==="granted"){notified[k]=true;new Notification("Ghar Khayal — dawai ka waqt",{body:m.time+" "+m.name});}});render();},60000);
+render();
+</script>
 </body>
 </html>
