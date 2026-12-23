@@ -22,8 +22,10 @@ account, no internet needed after the page loads.
   file (opens in Excel / Google Sheets) as a backup.
 - **CSV backup import** — pick a CSV made by the download button to restore
   it (e.g. on a new phone). Import *adds* to the current hisab, it does not
-  replace it, so importing the same file twice doubles the entries. Rows
-  with a bad date, amount or type are skipped and reported, never guessed.
+  replace it. Rows already in the hisab are recognised and not added again,
+  so importing the same file twice is safe; genuinely repeated sales (same
+  item, day and amount, sold twice) still restore in full. Rows with a bad
+  date, amount or type are skipped and reported, never guessed.
 
 ## Data & privacy
 

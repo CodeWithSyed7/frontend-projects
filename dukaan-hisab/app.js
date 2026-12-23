@@ -121,6 +121,39 @@ function parseCsvImport(text) {
   return result;
 }
 
+// Pick only the imported rows that are not already in the hisab, so
+// importing the same backup twice does not double every entry. Counts
+// are compared, not just presence: if the shop really sold the same item
+// twice on one day, a backup holding both rows still restores both.
+function mergeImport(state, imported) {
+  function key(type, entry) {
+    return [type, entry.date, entry.title, entry.amount,
+      type === "udhar" ? (entry.paid ? "paid" : "pending") : ""].join("|");
+  }
+  var existing = {};
+  (state.sales || []).forEach(function (s) {
+    var k = key("sale", s);
+    existing[k] = (existing[k] || 0) + 1;
+  });
+  (state.udhar || []).forEach(function (u) {
+    var k = key("udhar", u);
+    existing[k] = (existing[k] || 0) + 1;
+  });
+  var result = { sales: [], udhar: [], duplicates: 0 };
+  function take(type, entry, list) {
+    var k = key(type, entry);
+    if (existing[k] > 0) {
+      existing[k]--;
+      result.duplicates++;
+    } else {
+      list.push(entry);
+    }
+  }
+  (imported.sales || []).forEach(function (s) { take("sale", s, result.sales); });
+  (imported.udhar || []).forEach(function (u) { take("udhar", u, result.udhar); });
+  return result;
+}
+
 // ---- Browser app ----
 
 function loadState() {
@@ -259,18 +292,20 @@ function init() {
     if (!file) return;
     file.text().then(function (text) {
       var imported = parseCsvImport(text);
-      imported.sales.forEach(function (s) {
+      var fresh = mergeImport(state, imported);
+      fresh.sales.forEach(function (s) {
         state.sales.push(makeEntry(s.title, s.amount, s.date));
       });
-      imported.udhar.forEach(function (u) {
+      fresh.udhar.forEach(function (u) {
         var entry = makeEntry(u.title, u.amount, u.date);
         entry.paid = u.paid;
         state.udhar.push(entry);
       });
       saveState(state);
       render();
-      status.textContent = "Import ho gaya: " + imported.sales.length + " sale, " +
-        imported.udhar.length + " udhar" +
+      status.textContent = "Import ho gaya: " + fresh.sales.length + " sale, " +
+        fresh.udhar.length + " udhar" +
+        (fresh.duplicates ? " (" + fresh.duplicates + " pehle se mojood thi, dobara nahi jori)" : "") +
         (imported.skipped ? " (" + imported.skipped + " kharab row skip)" : "") + ".";
     }).catch(function () {
       status.textContent = "File parhi nahi gayi — sahi CSV backup chunein.";
@@ -303,6 +338,7 @@ if (typeof module !== "undefined" && module.exports) {
     totalPendingUdhar: totalPendingUdhar,
     cleanAmount: cleanAmount,
     buildCsv: buildCsv,
-    parseCsvImport: parseCsvImport
+    parseCsvImport: parseCsvImport,
+    mergeImport: mergeImport
   };
 }
