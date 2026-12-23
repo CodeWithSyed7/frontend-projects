@@ -1,0 +1,58 @@
+GOOGLE STITCH PROMPT — Ghar Khayal (copy-paste karein, App design / mobile select karein)
+========================================================================================
+
+Design a mobile app UI called "Ghar Khayal" — a medicine and bill reminder app for
+elderly parents in Pakistan. The users are 60+ years old, some with weak eyesight and
+little smartphone experience. The design must feel warm, natural and trustworthy,
+like a caring family member made it — NOT futuristic, NOT AI-generated looking,
+no purple gradients, no glow, no glassmorphism, no fake shine.
+
+Language: All UI text in Roman Urdu (Urdu written in English letters), simple words.
+Examples: "Aaj ki dawai", "Dawai le li", "Miss ho gayi", "Abhi ka waqt",
+"Nayi dawai likhein", "Bill reminder", "Ghar walon ko khabar".
+
+Layout: Single column, mobile-first, very large touch targets (buttons at least
+56px tall), base font size 19px, headings 25-38px, generous spacing, rounded
+corners 16-18px, soft shadows only.
+
+Colors: Warm cream background #FAF6EC, white cards, deep green header
+#0D3D26 to #17603C, sand accent #F1E7D0, status colors: done = soft green
+#E7F4EC, missed = soft red #FDECEA, due now = soft yellow #FFF6E0.
+
+Screens to design (4 screens):
+
+Screen 1 — Home / Aaj:
+- Top header: circular logo with Urdu letter, app name "Ghar Khayal",
+  tagline "Dawai aur bill, waqt par yaad", today's date in a small pill.
+- Stats row: 3 big numbers in white cards — "Aaj ki dawai 3", "Le li 1", "Bill baqi 1",
+  with a thin green progress bar under them.
+- Search box with large text: "Dawai dhoondein..."
+- Section "Aaj ki dawai": medicine cards. Each card shows big time (30px, e.g. 08:00),
+  medicine name bold (e.g. "BP ki goli"), person and note ("Abbu — Nashtay ke baad, 1 goli"),
+  a status pill ("Le li", "Miss ho gayi", "Abhi ka waqt", "Baad mein"), and big buttons:
+  green "Dawai le li", outline "Awaaz sunayein", small "Hatayein".
+  Show 3 example cards: one done (green), one due now (yellow), one upcoming.
+- A dashed yellow demo banner: "Ye demo data hai" with button "Demo saaf karein".
+
+Screen 2 — Nayi dawai likhein (form):
+- Large labeled fields: "Dawai ka naam", "Kis ke liye?", "Waqt" (time picker),
+  "Note (khana se pehle / baad)". One big green button "Dawai save karein".
+
+Screen 3 — Bill reminder:
+- Bill cards: "Bijli ka bill", date, "2 din baqi", "Rs. 4500", button "Ada kar diya".
+  One card yellow (due soon), one red (late, "3 din late").
+- Form below: "Bill ka naam", "Aakhri tareekh", "Raqam (Rs.)", button "Bill save karein".
+
+Screen 4 — Ghar walon ko khabar:
+- Short explanation text, one big WhatsApp-green button "WhatsApp par report bhejein",
+  outline buttons "Awaaz mein sunayein" and "Reminder on karein".
+- Small honest note at bottom: "Ye app doctor ki jagah nahi. Dawai hamesha doctor ke
+  mashware se lein. Saara data sirf isi phone mein rehta hai."
+
+Style notes: Natural Pakistani home feeling, clean sans-serif font, high contrast
+text, status always shown with words not only color, no stock photos of foreigners,
+no English marketing text, no fake statistics or testimonials anywhere.
+
+========================================================================================
+Stitch ke baad: Export → Google AI Studio select karein, phir ai-studio-prompt.txt
+wala prompt wahan paste karein.

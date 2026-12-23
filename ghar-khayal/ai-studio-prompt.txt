@@ -1,0 +1,58 @@
+GOOGLE AI STUDIO PROMPT — Ghar Khayal (Stitch se export ke baad ye paste karein)
+================================================================================
+
+Using the design exported from Stitch, build a fully functional mobile-first web app
+called "Ghar Khayal" that mirrors the design exactly. Plain HTML, CSS and JavaScript
+in ONE single index.html file (inline CSS and JS, no external files, no frameworks,
+no build step). It must work offline and when opened directly as a file.
+
+What the app does:
+- Medicine reminders for elderly parents in Pakistan + household bill reminders.
+- All UI text in Roman Urdu, large fonts (base 19px), buttons at least 56px tall.
+
+Features to implement exactly:
+1. Header: logo circle, "Ghar Khayal", tagline "Dawai aur bill, waqt par yaad",
+   today's date in Urdu locale in a pill.
+2. Stats row: total medicines today / taken / unpaid bills, with count-up animation
+   and a green progress bar (taken ÷ total).
+3. Search box "Dawai dhoondein..." that filters the medicine list by name or person
+   as the user types.
+4. Medicine list sorted by time. Status logic:
+   - taken today = "Le li" (green)
+   - more than 30 minutes past time and not taken = "Miss ho gayi" (red)
+   - within 30 minutes of time = "Abhi ka waqt" (yellow, gentle pulse animation)
+   - later = "Baad mein" (sand)
+   Buttons per card: "Dawai le li" (marks taken, shows toast "Shabash! Dawai le li"),
+   "Awaaz sunayein" (speechSynthesis, lang ur-PK, rate 0.9), "Hatayein" (delete).
+5. Add medicine form: name (required), person, time (default 08:00), note.
+   On save: toast + new card slides in.
+6. Bill list sorted by date: name, date, days left text ("2 din baqi",
+   "Aaj aakhri din", "3 din late", "Ada ho gaya"), amount in Rs.
+   Yellow if 3 days or less left, red if overdue. "Ada kar diya" and "Hatayein" buttons.
+   Add bill form: name, date, amount.
+7. "Ghar walon ko khabar" section:
+   - WhatsApp button opens https://wa.me/?text= with a plain-text daily report
+     (date, each medicine with taken/missed/pending, overdue or due-soon bills).
+   - "Awaaz mein sunayein" speaks the report in Urdu.
+   - "Reminder on karein" requests Notification permission; while the app is open,
+     notify when a medicine becomes due (once per medicine per day).
+8. First visit: seed clearly-labelled demo data (3 medicines, 1 bill) with a dashed
+   banner "Ye demo data hai" and a "Demo saaf karein" button that clears everything.
+9. Data: localStorage only (key "ghar-khayal-v1"). NO login, NO account, NO server,
+   NO API keys anywhere in the code, NO analytics, NO tracking.
+10. Honest footer note: "Ye app doctor ki jagah nahi. Dawai hamesha doctor ke mashware
+    se lein. Saara data sirf isi phone mein rehta hai, koi login nahi."
+
+Animations (subtle, never block usage):
+- Cards fade/slide up on load with 80ms stagger, 450ms ease-out.
+- Stats count up over 600ms. Progress bar transitions width 600ms.
+- Due medicine card gentle pulse. Buttons scale to 0.97 when pressed.
+- Toast slides up from bottom center, auto-hides after 2.4 seconds.
+- Respect prefers-reduced-motion: disable all animations.
+
+Security/quality rules:
+- Escape all user input before inserting into HTML (no innerHTML with raw input).
+- No fake statistics, testimonials, or user counts anywhere.
+- Works at 360px width without horizontal scrolling.
+- After building, list what you implemented and anything you could not do.
+  Do not claim features work unless the code actually implements them.

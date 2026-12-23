@@ -53,6 +53,20 @@ input:focus{outline:3px solid #9fd3b4;border-color:var(--green)}
 .bill .name{font-size:22px;font-weight:700}
 .note{color:var(--muted);font-size:16px;text-align:center}
 footer{text-align:center;color:var(--muted);padding:6px 20px 26px;font-size:16px}
+.progress{height:14px;background:var(--sand);border-radius:999px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--green);border-radius:999px;transition:width .6s ease}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:var(--dark);color:#fff;padding:14px 22px;border-radius:999px;font-size:18px;font-weight:700;opacity:0;transition:transform .35s ease,opacity .35s ease;z-index:50;max-width:92vw;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#toast.show{transform:translate(-50%,0);opacity:1}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(227,196,106,.0)}50%{box-shadow:0 0 0 6px rgba(227,196,106,.45)}}
+main>*{animation:rise .45s ease-out both}
+main>*:nth-child(2){animation-delay:.08s}main>*:nth-child(3){animation-delay:.16s}
+main>*:nth-child(4){animation-delay:.24s}main>*:nth-child(5){animation-delay:.32s}
+main>*:nth-child(6){animation-delay:.4s}main>*:nth-child(7){animation-delay:.48s}
+.dose.due{animation:pulse 1.6s ease-in-out infinite}
+button{transition:transform .12s ease}
+button:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -70,6 +84,8 @@ footer{text-align:center;color:var(--muted);padding:6px 20px 26px;font-size:16px
     <div class="stat"><b id="stBill">0</b><span>Bill baqi</span></div>
   </div>
 
+  <div class="progress" aria-hidden="true"><i id="progBar"></i></div>
+
   <div id="demoBox" class="demo" style="display:none">
     Ye <b>demo data</b> hai taake app samajh aaye. Apni dawai likhne se pehle isay saaf kar dein.
     <button id="clearDemo" class="big small" type="button">Demo saaf karein</button>
@@ -77,6 +93,7 @@ footer{text-align:center;color:var(--muted);padding:6px 20px 26px;font-size:16px
 
   <section class="card">
     <h2>Aaj ki dawai</h2>
+    <input id="searchBox" type="search" placeholder="Dawai dhoondein... (naam ya Abbu/Ammi)" aria-label="Dawai dhoondein" style="margin-bottom:12px">
     <div id="doseList"></div>
     <p id="emptyDose" class="empty">Abhi koi dawai nahi likhi. Neeche se pehli dawai likhein.</p>
   </section>
@@ -128,6 +145,7 @@ footer{text-align:center;color:var(--muted);padding:6px 20px 26px;font-size:16px
 
   <p class="note">Ye app doctor ki jagah nahi. Dawai hamesha doctor ke mashware se lein. Saara data sirf isi phone mein rehta hai, koi login nahi, koi data bahir nahi jata.</p>
 </main>
+<div id="toast" role="status"></div>
 
 <footer>Ghar Khayal — Emanflow Digital ka chhota sa khayal, har ghar ke liye.</footer>
 
@@ -160,17 +178,25 @@ if(!state){state=demoState();}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(state));}catch(e){}}
+let toastTimer=null;
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2400);}
+function countUp(el,val){const from=parseInt(el.textContent)||0;if(from===val){el.textContent=val;return;}const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/600);el.textContent=Math.round(from+(val-from)*k);if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
 
 function render(){
   const now=new Date();
   $("todayLine").textContent=now.toLocaleDateString("ur-PK",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   $("demoBox").style.display=state.demo?"block":"none";
   const meds=[...state.meds].sort((a,b)=>a.time.localeCompare(b.time));
-  $("stTotal").textContent=meds.length;
-  $("stDone").textContent=meds.filter(m=>doseStatus(m,state.taken,now)==="done").length;
-  $("stBill").textContent=state.bills.filter(b=>!b.paid).length;
-  $("emptyDose").style.display=meds.length?"none":"block";
-  $("doseList").innerHTML=meds.map(m=>{
+  const doneCount=meds.filter(m=>doseStatus(m,state.taken,now)==="done").length;
+  countUp($("stTotal"),meds.length);
+  countUp($("stDone"),doneCount);
+  countUp($("stBill"),state.bills.filter(b=>!b.paid).length);
+  $("progBar").style.width=(meds.length?Math.round(doneCount/meds.length*100):0)+"%";
+  const q=($("searchBox").value||"").trim().toLowerCase();
+  const shown=q?meds.filter(m=>(m.name+" "+(m.person||"")).toLowerCase().includes(q)):meds;
+  $("emptyDose").style.display=shown.length?"none":"block";
+  $("emptyDose").textContent=meds.length?"Is naam ki koi dawai nahi mili.":"Abhi koi dawai nahi likhi. Neeche se pehli dawai likhein.";
+  $("doseList").innerHTML=shown.map(m=>{
     const s=doseStatus(m,state.taken,now);
     const tag={done:"Le li ✓",missed:"Miss ho gayi",due:"Abhi ka waqt",upcoming:"Baad mein"}[s];
     return `<div class="dose ${s}"><div class="top"><span class="time">${esc(m.time)}</span><span class="tag ${s}">${tag}</span></div>
@@ -198,15 +224,16 @@ function speak(text){
 }
 document.addEventListener("click",e=>{
   const t=e.target;
-  if(t.dataset.take){const k=todayKey();state.taken[k]=state.taken[k]||{};state.taken[k][t.dataset.take]=true;save();render();}
+  if(t.dataset.take){const k=todayKey();state.taken[k]=state.taken[k]||{};state.taken[k][t.dataset.take]=true;save();render();toast("Shabash! Dawai le li \u2713");}
   else if(t.dataset.delMed){state.meds=state.meds.filter(m=>m.id!==t.dataset.delMed);save();render();}
-  else if(t.dataset.pay){state.bills=state.bills.map(b=>b.id===t.dataset.pay?{...b,paid:true}:b);save();render();}
+  else if(t.dataset.pay){state.bills=state.bills.map(b=>b.id===t.dataset.pay?{...b,paid:true}:b);save();render();toast("Bill ada ho gaya \u2713");}
   else if(t.dataset.delBill){state.bills=state.bills.filter(b=>b.id!==t.dataset.delBill);save();render();}
   else if(t.dataset.speak){const m=state.meds.find(x=>x.id===t.dataset.speak);if(m)speak((m.person?m.person+", ":"")+m.name+" ka waqt ho gaya hai. "+(m.note||""));}
 });
-$("clearDemo").addEventListener("click",()=>{state={meds:[],bills:[],taken:{}};save();render();});
-$("medForm").addEventListener("submit",e=>{e.preventDefault();state.demo=false;state.meds.push({id:"m"+Date.now(),name:$("medName").value.trim(),person:$("medPerson").value.trim(),time:$("medTime").value,note:$("medNote").value.trim()});e.target.reset();$("medTime").value="08:00";save();render();});
-$("billForm").addEventListener("submit",e=>{e.preventDefault();state.demo=false;state.bills.push({id:"b"+Date.now(),name:$("billName").value.trim(),date:$("billDate").value,amount:$("billAmount").value,paid:false});e.target.reset();save();render();});
+$("clearDemo").addEventListener("click",()=>{state={meds:[],bills:[],taken:{}};save();render();toast("Demo saaf ho gaya. Ab apni dawai likhein.");});
+$("searchBox").addEventListener("input",render);
+$("medForm").addEventListener("submit",e=>{e.preventDefault();state.demo=false;state.meds.push({id:"m"+Date.now(),name:$("medName").value.trim(),person:$("medPerson").value.trim(),time:$("medTime").value,note:$("medNote").value.trim()});e.target.reset();$("medTime").value="08:00";save();render();toast("Dawai save ho gayi \u2713");});
+$("billForm").addEventListener("submit",e=>{e.preventDefault();state.demo=false;state.bills.push({id:"b"+Date.now(),name:$("billName").value.trim(),date:$("billDate").value,amount:$("billAmount").value,paid:false});e.target.reset();save();render();toast("Bill save ho gaya \u2713");});
 $("shareBtn").addEventListener("click",()=>window.open("https://wa.me/?text="+encodeURIComponent(buildReport(state,new Date())),"_blank"));
 $("voiceBtn").addEventListener("click",()=>speak(buildReport(state,new Date())));
 $("notifyBtn").addEventListener("click",async()=>{
