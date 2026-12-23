@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghar Khayal — Dawai aur Bill Reminder</title>
+<meta name="description" content="Buzurgon ke liye asaan dawai aur bill reminder. Bare button, Urdu voice, bina login.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="logo" aria-hidden="true">گ</div>
+  <div>
+    <h1>Ghar Khayal</h1>
+    <p>Dawai aur bill, waqt par yaad</p>
+  </div>
+</header>
+
+<main>
+  <section class="card today">
+    <h2>Aaj ki dawai</h2>
+    <p id="todayLine" class="muted"></p>
+    <div id="doseList"></div>
+    <p id="emptyDose" class="empty">Abhi koi dawai nahi likhi. Neeche se pehli dawai likhein.</p>
+  </section>
+
+  <section class="card">
+    <h2>Nayi dawai likhein</h2>
+    <form id="medForm">
+      <label>Dawai ka naam
+        <input id="medName" required maxlength="60" placeholder="Masalan: BP ki goli">
+      </label>
+      <label>Kis ke liye?
+        <input id="medPerson" maxlength="40" placeholder="Masalan: Abbu">
+      </label>
+      <label>Waqt
+        <input id="medTime" type="time" required value="08:00">
+      </label>
+      <label>Note (khana se pehle / baad)
+        <input id="medNote" maxlength="80" placeholder="Masalan: Khana ke baad, 1 goli">
+      </label>
+      <button class="big primary" type="submit">Dawai save karein</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Bill reminder</h2>
+    <div id="billList"></div>
+    <p id="emptyBill" class="empty">Abhi koi bill nahi likha.</p>
+    <form id="billForm">
+      <label>Bill ka naam
+        <input id="billName" required maxlength="60" placeholder="Masalan: Bijli ka bill">
+      </label>
+      <label>Aakhri tareekh
+        <input id="billDate" type="date" required>
+      </label>
+      <label>Raqam (Rs.)
+        <input id="billAmount" type="number" min="0" inputmode="numeric" placeholder="Masalan: 4500">
+      </label>
+      <button class="big primary" type="submit">Bill save karein</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Ghar walon ko khabar</h2>
+    <p class="muted">Aaj ki dawai ki report WhatsApp par bhejein, taake bahir rehne walay beta/beti ko sukoon ho.</p>
+    <button id="shareBtn" class="big whatsapp" type="button">WhatsApp par report bhejein</button>
+    <button id="voiceBtn" class="big" type="button">Awaaz mein sunayein</button>
+    <button id="notifyBtn" class="big" type="button">Reminder on karein</button>
+  </section>
+
+  <p class="note">Ye app doctor ki jagah nahi. Dawai hamesha doctor ke mashware se lein. Saara data sirf isi phone mein rehta hai, koi login nahi, koi data bahir nahi jata.</p>
+</main>
+
+<footer>Ghar Khayal — Emanflow Digital ka chhota sa khayal, har ghar ke liye.</footer>
+<script src="app.js"></script>
+</body>
+</html>
