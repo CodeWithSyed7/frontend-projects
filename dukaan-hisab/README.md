@@ -14,6 +14,8 @@ Open `index.html` in any browser (phone or computer). That's it — no
 account, no internet needed after the page loads.
 
 - **Sale likhein** — add an item/note and amount; today's total updates.
+- **Is haftay ki sale** — the summary also shows the last 7 days' sales
+  total (today included), so the week's progress is visible at a glance.
 - **Udhar likhein** — add the customer's name and amount.
 - **Paid** button — mark an udhar as returned; it stays visible (crossed
   out) but no longer counts in "udhar baqi".

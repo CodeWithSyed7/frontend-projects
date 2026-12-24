@@ -27,6 +27,19 @@ function totalTodaySales(sales, key) {
     .reduce(function (sum, s) { return sum + s.amount; }, 0);
 }
 
+// Sales total for the last `days` days including `key` itself, so the
+// shopkeeper can see "is haftay ki sale" (7) at a glance. Date keys are
+// YYYY-MM-DD, so plain string comparison sorts them correctly.
+function totalSalesLastDays(sales, key, days) {
+  if (!isValidDateKey(key) || !(days > 0)) return 0;
+  var parts = key.split("-").map(Number);
+  var start = new Date(parts[0], parts[1] - 1, parts[2] - (days - 1));
+  var startKey = todayKey(start);
+  return sales
+    .filter(function (s) { return s.date >= startKey && s.date <= key; })
+    .reduce(function (sum, s) { return sum + s.amount; }, 0);
+}
+
 function totalPendingUdhar(udhar) {
   return udhar
     .filter(function (u) { return !u.paid; })
@@ -218,6 +231,7 @@ function renderList(listEl, emptyEl, entries, actions) {
 function init() {
   var state = loadState();
   var todaySalesEl = document.getElementById("todaySales");
+  var weekSalesEl = document.getElementById("weekSales");
   var pendingUdharEl = document.getElementById("pendingUdhar");
   var saleList = document.getElementById("saleList");
   var saleEmpty = document.getElementById("saleEmpty");
@@ -226,6 +240,7 @@ function init() {
 
   function render() {
     todaySalesEl.textContent = formatRs(totalTodaySales(state.sales, todayKey()));
+    weekSalesEl.textContent = formatRs(totalSalesLastDays(state.sales, todayKey(), 7));
     pendingUdharEl.textContent = formatRs(totalPendingUdhar(state.udhar));
 
     renderList(saleList, saleEmpty, state.sales.slice().reverse(), [
@@ -335,6 +350,7 @@ if (typeof module !== "undefined" && module.exports) {
     formatRs: formatRs,
     todayKey: todayKey,
     totalTodaySales: totalTodaySales,
+    totalSalesLastDays: totalSalesLastDays,
     totalPendingUdhar: totalPendingUdhar,
     cleanAmount: cleanAmount,
     buildCsv: buildCsv,
