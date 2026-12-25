@@ -17,6 +17,8 @@ account, no internet needed after the page loads.
 - **Is haftay ki sale** — the summary also shows the last 7 days' sales
   total (today included), so the week's progress is visible at a glance.
 - **Udhar likhein** — add the customer's name and amount.
+- **Naam se udhar dhoondein** — type part of a customer's name to filter
+  the udhar list instantly (case-insensitive); clear the box to see all.
 - **Paid** button — mark an udhar as returned; it stays visible (crossed
   out) but no longer counts in "udhar baqi".
 - **Delete** button — remove a wrong entry.

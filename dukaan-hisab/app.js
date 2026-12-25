@@ -40,6 +40,17 @@ function totalSalesLastDays(sales, key, days) {
     .reduce(function (sum, s) { return sum + s.amount; }, 0);
 }
 
+// Entries whose title contains the search text (case-insensitive), so a
+// shopkeeper with a long udhar list can find one customer by name at once.
+// An empty search returns every entry.
+function filterEntries(entries, query) {
+  var q = String(query || "").trim().toLowerCase();
+  if (!q) return entries.slice();
+  return entries.filter(function (e) {
+    return String(e.title || "").toLowerCase().indexOf(q) !== -1;
+  });
+}
+
 function totalPendingUdhar(udhar) {
   return udhar
     .filter(function (u) { return !u.paid; })
@@ -237,6 +248,7 @@ function init() {
   var saleEmpty = document.getElementById("saleEmpty");
   var udharList = document.getElementById("udharList");
   var udharEmpty = document.getElementById("udharEmpty");
+  var udharSearch = document.getElementById("udharSearch");
 
   function render() {
     todaySalesEl.textContent = formatRs(totalTodaySales(state.sales, todayKey()));
@@ -255,7 +267,11 @@ function init() {
       }
     ]);
 
-    renderList(udharList, udharEmpty, state.udhar.slice().reverse(), [
+    var shownUdhar = filterEntries(state.udhar, udharSearch.value).reverse();
+    udharEmpty.textContent = state.udhar.length === 0
+      ? "Abhi koi udhar baqi nahi."
+      : "Is naam ka koi udhar nahi mila.";
+    renderList(udharList, udharEmpty, shownUdhar, [
       {
         label: "Paid",
         show: function (entry) { return !entry.paid; },
@@ -300,6 +316,8 @@ function init() {
     event.target.reset();
     render();
   });
+
+  udharSearch.addEventListener("input", render);
 
   document.getElementById("importFile").addEventListener("change", function (event) {
     var file = event.target.files[0];
@@ -352,6 +370,7 @@ if (typeof module !== "undefined" && module.exports) {
     totalTodaySales: totalTodaySales,
     totalSalesLastDays: totalSalesLastDays,
     totalPendingUdhar: totalPendingUdhar,
+    filterEntries: filterEntries,
     cleanAmount: cleanAmount,
     buildCsv: buildCsv,
     parseCsvImport: parseCsvImport,
