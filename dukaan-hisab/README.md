@@ -18,7 +18,9 @@ account, no internet needed after the page loads.
   total (today included), so the week's progress is visible at a glance.
 - **Udhar likhein** — add the customer's name and amount.
 - **Naam se udhar dhoondein** — type part of a customer's name to filter
-  the udhar list instantly (case-insensitive); clear the box to see all.
+  the udhar list instantly (case-insensitive) and see that search's total
+  pending udhar ("is search ka baqi udhar") in one number; clear the box
+  to see all.
 - **Paid** button — mark an udhar as returned; it stays visible (crossed
   out) but no longer counts in "udhar baqi".
 - **Delete** button — remove a wrong entry.

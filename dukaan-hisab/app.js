@@ -57,6 +57,15 @@ function totalPendingUdhar(udhar) {
     .reduce(function (sum, u) { return sum + u.amount; }, 0);
 }
 
+// Pending total for just the customers matching a name search, so when a
+// customer asks "mera kitna udhar baqi hai?" the shopkeeper sees one number
+// instead of adding up the filtered rows by hand. Returns null when the
+// search box is empty (the summary card already shows the overall total).
+function pendingUdharForSearch(udhar, query) {
+  if (!String(query || "").trim()) return null;
+  return totalPendingUdhar(filterEntries(udhar, query));
+}
+
 function cleanAmount(value) {
   var n = Math.round(Number(value));
   return Number.isFinite(n) && n > 0 ? n : null;
@@ -249,6 +258,7 @@ function init() {
   var udharList = document.getElementById("udharList");
   var udharEmpty = document.getElementById("udharEmpty");
   var udharSearch = document.getElementById("udharSearch");
+  var udharSearchTotal = document.getElementById("udharSearchTotal");
 
   function render() {
     todaySalesEl.textContent = formatRs(totalTodaySales(state.sales, todayKey()));
@@ -266,6 +276,13 @@ function init() {
         }
       }
     ]);
+
+    var searchTotal = pendingUdharForSearch(state.udhar, udharSearch.value);
+    udharSearchTotal.hidden = searchTotal === null;
+    if (searchTotal !== null) {
+      udharSearchTotal.textContent =
+        "Is search ka baqi udhar: " + formatRs(searchTotal);
+    }
 
     var shownUdhar = filterEntries(state.udhar, udharSearch.value).reverse();
     udharEmpty.textContent = state.udhar.length === 0
@@ -370,6 +387,7 @@ if (typeof module !== "undefined" && module.exports) {
     totalTodaySales: totalTodaySales,
     totalSalesLastDays: totalSalesLastDays,
     totalPendingUdhar: totalPendingUdhar,
+    pendingUdharForSearch: pendingUdharForSearch,
     filterEntries: filterEntries,
     cleanAmount: cleanAmount,
     buildCsv: buildCsv,
