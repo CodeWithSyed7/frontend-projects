@@ -37,3 +37,11 @@ These are practice / learning projects — small and simple on purpose, but they
 
 - HTML5, CSS3, vanilla JavaScript
 - No dependencies, no build tools
+
+## Test
+
+```bash
+node test.js
+```
+
+Checks the landing page links and each mini-app's title, viewport, back link and button.
