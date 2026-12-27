@@ -21,6 +21,9 @@ account, no internet needed after the page loads.
   the udhar list instantly (case-insensitive) and see that search's total
   pending udhar ("is search ka baqi udhar") in one number; clear the box
   to see all.
+- **Sab se purana baqi udhar** — under the udhar search, the longest-waiting
+  unpaid entry is shown with how many days old it is, so you know whom to
+  remind first. It disappears when nothing is pending.
 - **Paid** button — mark an udhar as returned; it stays visible (crossed
   out) but no longer counts in "udhar baqi".
 - **Delete** button — remove a wrong entry.

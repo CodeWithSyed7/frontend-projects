@@ -66,6 +66,27 @@ function pendingUdharForSearch(udhar, query) {
   return totalPendingUdhar(filterEntries(udhar, query));
 }
 
+// The longest-waiting unpaid udhar, so the shopkeeper knows whom to
+// remind first. Returns { entry, daysOld } or null when nothing is
+// pending. Paid rows and rows with a bad date are ignored; a future
+// date (e.g. from an imported file) counts as 0 days old, never negative.
+function oldestPendingUdhar(udhar, key) {
+  if (!isValidDateKey(key)) return null;
+  var pending = (udhar || []).filter(function (u) {
+    return !u.paid && isValidDateKey(u.date);
+  });
+  if (!pending.length) return null;
+  var oldest = pending.reduce(function (a, b) {
+    return b.date < a.date ? b : a;
+  });
+  var toUtc = function (k) {
+    var p = k.split("-").map(Number);
+    return Date.UTC(p[0], p[1] - 1, p[2]);
+  };
+  var daysOld = Math.round((toUtc(key) - toUtc(oldest.date)) / 86400000);
+  return { entry: oldest, daysOld: Math.max(0, daysOld) };
+}
+
 function cleanAmount(value) {
   var n = Math.round(Number(value));
   return Number.isFinite(n) && n > 0 ? n : null;
@@ -259,6 +280,7 @@ function init() {
   var udharEmpty = document.getElementById("udharEmpty");
   var udharSearch = document.getElementById("udharSearch");
   var udharSearchTotal = document.getElementById("udharSearchTotal");
+  var oldestUdharEl = document.getElementById("oldestUdhar");
 
   function render() {
     todaySalesEl.textContent = formatRs(totalTodaySales(state.sales, todayKey()));
@@ -282,6 +304,14 @@ function init() {
     if (searchTotal !== null) {
       udharSearchTotal.textContent =
         "Is search ka baqi udhar: " + formatRs(searchTotal);
+    }
+
+    var oldest = oldestPendingUdhar(state.udhar, todayKey());
+    oldestUdharEl.hidden = !oldest;
+    if (oldest) {
+      oldestUdharEl.textContent = "Sab se purana baqi udhar: " +
+        oldest.entry.title + " — " + formatRs(oldest.entry.amount) +
+        " (" + oldest.daysOld + " din purana, " + oldest.entry.date + ")";
     }
 
     var shownUdhar = filterEntries(state.udhar, udharSearch.value).reverse();
@@ -388,6 +418,7 @@ if (typeof module !== "undefined" && module.exports) {
     totalSalesLastDays: totalSalesLastDays,
     totalPendingUdhar: totalPendingUdhar,
     pendingUdharForSearch: pendingUdharForSearch,
+    oldestPendingUdhar: oldestPendingUdhar,
     filterEntries: filterEntries,
     cleanAmount: cleanAmount,
     buildCsv: buildCsv,
