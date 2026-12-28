@@ -16,6 +16,8 @@ account, no internet needed after the page loads.
 - **Sale likhein** — add an item/note and amount; today's total updates.
 - **Is haftay ki sale** — the summary also shows the last 7 days' sales
   total (today included), so the week's progress is visible at a glance.
+- **Is mahinay ki sale** — the summary also shows the current calendar
+  month's sales total (up to today), for month-end hisab at a glance.
 - **Udhar likhein** — add the customer's name and amount.
 - **Naam se udhar dhoondein** — type part of a customer's name to filter
   the udhar list instantly (case-insensitive) and see that search's total

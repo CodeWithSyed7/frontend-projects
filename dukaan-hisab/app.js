@@ -40,6 +40,21 @@ function totalSalesLastDays(sales, key, days) {
     .reduce(function (sum, s) { return sum + s.amount; }, 0);
 }
 
+// Sales total for the calendar month containing `key`, up to `key` itself,
+// so the shopkeeper can see "is mahinay ki sale" for month-end hisab.
+// Future-dated rows in the same month (e.g. from an imported file) and
+// rows from other months/years are excluded.
+function totalSalesInMonth(sales, key) {
+  if (!isValidDateKey(key)) return 0;
+  var monthPrefix = key.slice(0, 7); // YYYY-MM
+  return sales
+    .filter(function (s) {
+      return isValidDateKey(s.date) &&
+        s.date.slice(0, 7) === monthPrefix && s.date <= key;
+    })
+    .reduce(function (sum, s) { return sum + s.amount; }, 0);
+}
+
 // Entries whose title contains the search text (case-insensitive), so a
 // shopkeeper with a long udhar list can find one customer by name at once.
 // An empty search returns every entry.
@@ -273,6 +288,7 @@ function init() {
   var state = loadState();
   var todaySalesEl = document.getElementById("todaySales");
   var weekSalesEl = document.getElementById("weekSales");
+  var monthSalesEl = document.getElementById("monthSales");
   var pendingUdharEl = document.getElementById("pendingUdhar");
   var saleList = document.getElementById("saleList");
   var saleEmpty = document.getElementById("saleEmpty");
@@ -285,6 +301,7 @@ function init() {
   function render() {
     todaySalesEl.textContent = formatRs(totalTodaySales(state.sales, todayKey()));
     weekSalesEl.textContent = formatRs(totalSalesLastDays(state.sales, todayKey(), 7));
+    monthSalesEl.textContent = formatRs(totalSalesInMonth(state.sales, todayKey()));
     pendingUdharEl.textContent = formatRs(totalPendingUdhar(state.udhar));
 
     renderList(saleList, saleEmpty, state.sales.slice().reverse(), [
@@ -416,6 +433,7 @@ if (typeof module !== "undefined" && module.exports) {
     todayKey: todayKey,
     totalTodaySales: totalTodaySales,
     totalSalesLastDays: totalSalesLastDays,
+    totalSalesInMonth: totalSalesInMonth,
     totalPendingUdhar: totalPendingUdhar,
     pendingUdharForSearch: pendingUdharForSearch,
     oldestPendingUdhar: oldestPendingUdhar,
